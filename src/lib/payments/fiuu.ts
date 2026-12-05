@@ -25,6 +25,9 @@ import {
  * forge a paid notification.
  */
 
+// MD5 is Fiuu's choice, not ours: the spec defines `vcode`, `skey` and the
+// requery signature as MD5 hashes, and Fiuu verifies nothing else. CodeQL's
+// js/weak-cryptographic-algorithm alert here is won't-fix, not a bug to chase.
 const md5 = (text: string) => createHash("md5").update(text).digest("hex");
 
 const OUTCOMES: Record<string, "paid" | "failed" | "pending"> = {
