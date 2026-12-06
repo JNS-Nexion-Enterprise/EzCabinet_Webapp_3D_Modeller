@@ -41,7 +41,6 @@ jobs:
           anthropic_federation_rule_id: fdrl_012hX3VNKW3vmXxRjvMmxCUk
           anthropic_organization_id: 7b8f3b29-cad6-4402-92e2-cb4681e9a951
           anthropic_service_account_id: svac_01NwiNTHbWY1EbZHuUotJBCb
-          anthropic_workspace_id: wrkspc_01C1Xs7tAk1aB7cfFDDPN8Z4
 
           # This is an optional setting that allows Claude to read CI results on PRs
           additional_permissions: |
