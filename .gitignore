@@ -12,6 +12,11 @@
 
 # testing
 /coverage
+# `pnpm e2e`: its own Next build dir, the server log, and Playwright's output
+/.next-e2e/
+/e2e/.output/
+/playwright-report/
+/test-results/
 
 # next.js
 /.next/

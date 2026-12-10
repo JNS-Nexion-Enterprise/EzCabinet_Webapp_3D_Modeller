@@ -65,6 +65,9 @@ const posthogAssets = posthogHost.replace(
 
 const nextConfig: NextConfig = {
 	poweredByHeader: false,
+	// `pnpm e2e` builds into its own folder so it can run beside `pnpm dev`
+	// and never reads the dev server's on-disk catalogue cache. Unset everywhere else.
+	distDir: process.env.NEXT_DIST_DIR || ".next",
 	// The project token is public by design, and the browser needs it: this
 	// inlines it without the `NEXT_PUBLIC_` prefix the integration does not use.
 	env: {
