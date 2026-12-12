@@ -1,6 +1,6 @@
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import { ADMIN, BASE_URL, DESIGNS } from "./config";
-import { addPasskeyDevice, totp } from "./helpers";
+import { addPasskeyDevice, totp, watchCsp } from "./helpers";
 
 /**
  * One staff session for the whole file, in order: the passkey enrolled in the
@@ -11,12 +11,15 @@ test.describe
 	.serial("staff", () => {
 		let context: BrowserContext;
 		let page: Page;
+		let cspViolations: string[];
 
 		test.beforeAll(async ({ browser }) => {
 			context = await browser.newContext({ baseURL: BASE_URL });
+			cspViolations = await watchCsp(context);
 			page = await context.newPage();
 			await addPasskeyDevice(page);
 		});
+		test.afterEach(() => expect(cspViolations).toEqual([]));
 		test.afterAll(() => context.close());
 
 		test("first sign-in: new password, authenticator app, passkey", async () => {

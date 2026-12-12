@@ -15,16 +15,22 @@ import type { NextConfig } from "next";
  * host is theirs to choose.
  *
  * `'unsafe-inline'` stays in script-src until nonces are worth making every
- * page dynamic for; dev adds `'unsafe-eval'` for React Refresh.
+ * page dynamic for. Any non-production build (`next dev`, `pnpm e2e`) runs
+ * React's development build, which needs `'unsafe-eval'`, and Vercel
+ * Analytics' debug scripts from their CDN. Previews add the Vercel Toolbar.
+ * `pnpm e2e` fails on any violation in the flows it drives.
  */
+const dev = process.env.NODE_ENV !== "production";
+const preview = process.env.VERCEL_ENV === "preview";
+const only = (when: boolean, sources: string) => (when ? ` ${sources}` : "");
 const csp = [
 	"default-src 'self'",
-	`script-src 'self' 'unsafe-inline' https://js.stripe.com https://*.js.stripe.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
-	"style-src 'self' 'unsafe-inline'",
-	"img-src 'self' data: blob: https://image.mux.com",
-	"font-src 'self' data:",
+	`script-src 'self' 'unsafe-inline' https://js.stripe.com https://*.js.stripe.com${only(dev, "'unsafe-eval' https://va.vercel-scripts.com")}${only(preview, "https://vercel.live")}`,
+	`style-src 'self' 'unsafe-inline'${only(preview, "https://vercel.live")}`,
+	`img-src 'self' data: blob: https://image.mux.com${only(preview, "https://vercel.live https://vercel.com")}`,
+	`font-src 'self' data:${only(preview, "https://vercel.live https://assets.vercel.com")}`,
 	"media-src 'self' blob: https://stream.mux.com",
-	"connect-src 'self' https://api.stripe.com https://stream.mux.com https://*.litix.io https://storage.googleapis.com https://vercel.com https://*.blob.vercel-storage.com",
+	`connect-src 'self' https://api.stripe.com https://stream.mux.com https://*.litix.io https://storage.googleapis.com https://vercel.com https://*.blob.vercel-storage.com${only(preview, "https://vercel.live wss://ws-us3.pusher.com")}`,
 	"worker-src 'self' blob:",
 	"frame-src 'self' https:",
 	"frame-ancestors 'self'",

@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
-import type { Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { SERVER_LOG } from "./config";
 
 /**
@@ -58,4 +58,26 @@ export function totp(secret: string, now = Date.now()): string {
 	const offset = hmac[hmac.length - 1] & 0xf;
 	const code = (hmac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000;
 	return code.toString().padStart(6, "0");
+}
+
+/**
+ * Every Content-Security-Policy violation in `context`'s pages and frames.
+ * The policy ships Report-Only, so the browser only logs these; collecting
+ * them here makes a new third-party host fail the run before it ships.
+ */
+export async function watchCsp(context: BrowserContext): Promise<string[]> {
+	const seen: string[] = [];
+	await context.exposeBinding("__cspViolation", (_source, v: string) => {
+		seen.push(v);
+	});
+	await context.addInitScript(() => {
+		document.addEventListener("securitypolicyviolation", (e) => {
+			const report = (window as unknown as Record<string, (v: string) => void>)
+				.__cspViolation;
+			report(
+				`${e.effectiveDirective} blocked ${e.blockedURI || "inline"} on ${location.pathname}`,
+			);
+		});
+	});
+	return seen;
 }

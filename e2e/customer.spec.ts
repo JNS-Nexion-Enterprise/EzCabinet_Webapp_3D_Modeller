@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { DESIGNS } from "./config";
-import { addPasskeyDevice, signInCode } from "./helpers";
+import { addPasskeyDevice, signInCode, watchCsp } from "./helpers";
 
 test("a customer plans a kitchen, signs in with a code and a passkey, and orders it", async ({
 	page,
 }) => {
 	const email = `customer-${Date.now()}@example.test`;
 	await addPasskeyDevice(page);
+	const cspViolations = await watchCsp(page.context());
 
 	// Plan: an empty kitchen wall, two cabinets from the add menu.
 	await page.goto("/en/planner");
@@ -65,4 +66,6 @@ test("a customer plans a kitchen, signs in with a code and a passkey, and orders
 		await expect(page.getByText(design.name).first()).toBeVisible();
 	}
 	await expect(page.getByText("Total due").locator("..")).toContainText(quoted);
+
+	expect(cspViolations).toEqual([]);
 });
