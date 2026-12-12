@@ -7,7 +7,8 @@ export default defineConfig({
 		// runs it. That means another branch's tests — and another branch's
 		// date-sensitive fixtures — decide whether this branch is green.
 		// Two stale worktrees were contributing 25 failures and 71 files here.
-		exclude: [...defaultExclude, "**/.claude/worktrees/**"],
+		// Playwright's specs under e2e/ run with `pnpm e2e`, never here.
+		exclude: [...defaultExclude, "**/.claude/worktrees/**", "e2e/**"],
 	},
 	resolve: {
 		alias: {

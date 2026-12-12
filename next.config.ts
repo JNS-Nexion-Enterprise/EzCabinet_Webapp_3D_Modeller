@@ -6,7 +6,9 @@ import type { NextConfig } from "next";
  * The Content-Security-Policy, in Report-Only until a preview has run the
  * planner, a tutorial video, an admin upload and a label preview with no
  * violations in the console. The third-party hosts are the ones the browser
- * talks to directly: Mux for video and uploads, Blob for admin client uploads.
+ * talks to directly: Mux for video and uploads (`*.mux.com`, since playback
+ * manifests and segments come from CDN hosts like `chunk-*.fastly.mux.com`,
+ * not stream.mux.com), Blob for admin client uploads.
  * Stripe.js and its API for the checkout Payment Element; `payment` in the
  * Permissions-Policy lets its iframe offer Apple Pay and Google Pay. Fiuu's
  * hosted payment page is a form the order page posts to.
@@ -15,16 +17,22 @@ import type { NextConfig } from "next";
  * host is theirs to choose.
  *
  * `'unsafe-inline'` stays in script-src until nonces are worth making every
- * page dynamic for; dev adds `'unsafe-eval'` for React Refresh.
+ * page dynamic for. Any non-production build (`next dev`, `pnpm e2e`) runs
+ * React's development build, which needs `'unsafe-eval'`, and Vercel
+ * Analytics' debug scripts from their CDN. Previews add the Vercel Toolbar.
+ * `pnpm e2e` fails on any violation in the flows it drives.
  */
+const dev = process.env.NODE_ENV !== "production";
+const preview = process.env.VERCEL_ENV === "preview";
+const only = (when: boolean, sources: string) => (when ? ` ${sources}` : "");
 const csp = [
 	"default-src 'self'",
-	`script-src 'self' 'unsafe-inline' https://js.stripe.com https://*.js.stripe.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
-	"style-src 'self' 'unsafe-inline'",
-	"img-src 'self' data: blob: https://image.mux.com",
-	"font-src 'self' data:",
-	"media-src 'self' blob: https://stream.mux.com",
-	"connect-src 'self' https://api.stripe.com https://stream.mux.com https://*.litix.io https://storage.googleapis.com https://vercel.com https://*.blob.vercel-storage.com",
+	`script-src 'self' 'unsafe-inline' https://js.stripe.com https://*.js.stripe.com${only(dev, "'unsafe-eval' https://va.vercel-scripts.com")}${only(preview, "https://vercel.live")}`,
+	`style-src 'self' 'unsafe-inline'${only(preview, "https://vercel.live")}`,
+	`img-src 'self' data: blob: https://image.mux.com${only(preview, "https://vercel.live https://vercel.com")}`,
+	`font-src 'self' data:${only(preview, "https://vercel.live https://assets.vercel.com")}`,
+	"media-src 'self' blob: https://*.mux.com",
+	`connect-src 'self' https://api.stripe.com https://*.mux.com https://*.litix.io https://storage.googleapis.com https://vercel.com https://*.blob.vercel-storage.com${only(preview, "https://vercel.live wss://ws-us3.pusher.com")}`,
 	"worker-src 'self' blob:",
 	"frame-src 'self' https:",
 	"frame-ancestors 'self'",
@@ -65,6 +73,9 @@ const posthogAssets = posthogHost.replace(
 
 const nextConfig: NextConfig = {
 	poweredByHeader: false,
+	// `pnpm e2e` builds into its own folder so it can run beside `pnpm dev`
+	// and never reads the dev server's on-disk catalogue cache. Unset everywhere else.
+	distDir: process.env.NEXT_DIST_DIR || ".next",
 	// The project token is public by design, and the browser needs it: this
 	// inlines it without the `NEXT_PUBLIC_` prefix the integration does not use.
 	env: {
