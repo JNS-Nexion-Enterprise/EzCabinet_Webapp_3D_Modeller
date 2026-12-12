@@ -6,7 +6,9 @@ import type { NextConfig } from "next";
  * The Content-Security-Policy, in Report-Only until a preview has run the
  * planner, a tutorial video, an admin upload and a label preview with no
  * violations in the console. The third-party hosts are the ones the browser
- * talks to directly: Mux for video and uploads, Blob for admin client uploads.
+ * talks to directly: Mux for video and uploads (`*.mux.com`, since playback
+ * manifests and segments come from CDN hosts like `chunk-*.fastly.mux.com`,
+ * not stream.mux.com), Blob for admin client uploads.
  * Stripe.js and its API for the checkout Payment Element; `payment` in the
  * Permissions-Policy lets its iframe offer Apple Pay and Google Pay. Fiuu's
  * hosted payment page is a form the order page posts to.
@@ -29,8 +31,8 @@ const csp = [
 	`style-src 'self' 'unsafe-inline'${only(preview, "https://vercel.live")}`,
 	`img-src 'self' data: blob: https://image.mux.com${only(preview, "https://vercel.live https://vercel.com")}`,
 	`font-src 'self' data:${only(preview, "https://vercel.live https://assets.vercel.com")}`,
-	"media-src 'self' blob: https://stream.mux.com",
-	`connect-src 'self' https://api.stripe.com https://stream.mux.com https://*.litix.io https://storage.googleapis.com https://vercel.com https://*.blob.vercel-storage.com${only(preview, "https://vercel.live wss://ws-us3.pusher.com")}`,
+	"media-src 'self' blob: https://*.mux.com",
+	`connect-src 'self' https://api.stripe.com https://*.mux.com https://*.litix.io https://storage.googleapis.com https://vercel.com https://*.blob.vercel-storage.com${only(preview, "https://vercel.live wss://ws-us3.pusher.com")}`,
 	"worker-src 'self' blob:",
 	"frame-src 'self' https:",
 	"frame-ancestors 'self'",
