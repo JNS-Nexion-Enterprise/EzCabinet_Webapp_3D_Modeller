@@ -19,7 +19,7 @@ See [CLAUDE.md](./CLAUDE.md) for status, architecture, conventions, and the phas
 
 ## Getting started
 
-Requires Node 24 (`.nvmrc`), pnpm, and Docker for the local database. `.env.example` lists the environment.
+Requires Node 24 (`.nvmrc`), pnpm, and Podman with podman-compose (`brew install podman podman-compose`) for the local database. `.env.example` lists the environment.
 
 ```bash
 pnpm install
@@ -104,7 +104,7 @@ either way.
 | `pnpm test`                                                                         | Vitest, against fixtures in `__tests__/`; no UI tests yet |
 | `pnpm typecheck`                                                                    | `next typegen` and `tsc --noEmit`                         |
 | `pnpm lint`                                                                         | Biome check (lint + format)                               |
-| `pnpm db:up` / `db:down`                                                            | Local Postgres via docker compose                         |
+| `pnpm db:up` / `db:down`                                                            | Local Postgres via podman-compose                         |
 | `pnpm db:migrate`                                                                   | `prisma migrate dev`                                      |
 | `pnpm db:seed`                                                                      | Seed catalogue v1: settings, no cabinets                  |
 | `pnpm db:studio`                                                                    | Prisma Studio                                             |

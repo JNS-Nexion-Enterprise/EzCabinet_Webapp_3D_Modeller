@@ -1,6 +1,9 @@
 services:
   postgres:
-    image: postgres:17-alpine
+    # Fully qualified: Podman refuses ambiguous short names when run non-interactively.
+    image: docker.io/library/postgres:17-alpine
+    # Fixed name so scripts/startup.ts can run the healthcheck by name.
+    container_name: cabinet-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: cabinet
