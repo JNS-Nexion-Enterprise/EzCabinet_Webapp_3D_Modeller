@@ -11,6 +11,7 @@
 		"lint": "biome check .",
 		"typecheck": "next typegen && tsc --noEmit",
 		"test": "vitest run",
+		"e2e": "tsx e2e/prepare.ts && playwright test",
 		"email:preview": "tsx scripts/preview-emails.ts",
 		"deploy:demo": "bash scripts/deploy-demo.sh",
 		"generate:grain": "node scripts/generate-grain-texture.mjs",
@@ -70,6 +71,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.10",
+		"@playwright/test": "^1.66.0",
 		"@tailwindcss/postcss": "^4.3.5",
 		"@types/node": "^24.19.5",
 		"@types/pg": "^8.23.1",
