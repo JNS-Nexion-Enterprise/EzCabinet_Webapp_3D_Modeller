@@ -10,7 +10,7 @@ import { SERVER_LOG } from "./config";
  */
 export async function signInCode(email: string): Promise<string> {
 	const line = new RegExp(
-		`Sign-in code for ${email.replace(/[.+]/g, "\\$&")}: (\\d{6})`,
+		`Sign-in code for ${email.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}: (\\d{6})`,
 		"g",
 	);
 	for (let i = 0; i < 60; i++) {
